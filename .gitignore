@@ -1,0 +1,222 @@
+# ============================================================
+#  .gitignore for Visual Studio 2026 (C++) Projects
+#  适用于 VS2026 / MSBuild / CMake / vcpkg / Conan 的 C++ 工程
+#  
+#  核心策略：
+#  1. 默认忽略所有构建产物和中间文件。
+#  2. 例外：强制追踪并提交 x64/Release/ 和 x64/Debug/（含 OmniRouter/x64/*）下的内容。
+#  3. 最高优先级：严格忽略 RouteWorkspace/ 及其下所有文件（绝不提交）。
+# ============================================================
+
+# ------------------------------------------------------------
+# 0. 特定项目目录忽略 (初始规则)
+# ------------------------------------------------------------
+RouteWorkspace/
+**/RouteWorkspace/
+
+# ------------------------------------------------------------
+# 1. Visual Studio 用户设置与 IDE 缓存
+# ------------------------------------------------------------
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.userprefs
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.VC.opendb
+*.opendb
+*.aps
+*.ncb
+*.ilk
+*.idb
+*.pch
+*.ipch
+*.coverage
+*.coveragexml
+*.testlog
+*.codeanalysislog.xml
+
+# ------------------------------------------------------------
+# 2. 构建产物（核心修改区域）
+# ------------------------------------------------------------
+
+# --- 常规忽略规则 ---
+[Bb]in/
+[Oo]bj/
+[Rr]elWithDebInfo/
+[Mm]inRelWithDebInfo/
+x86/
+ARM/
+ARM64/
+Win32/
+build/
+out/
+!build/.gitkeep
+
+# MSBuild 中间文件
+*.tlog
+*.log
+*.lastbuildstate
+*.buildstate
+*.idb
+*.cache
+*.exp
+*.iobj
+*.ipdb
+*.pgc
+*.pgd
+*.rsp
+
+# 默认忽略的可执行文件与库文件
+*.exe
+*.dll
+*.so
+*.dylib
+*.lib
+*.a
+*.o
+*.obj
+*.pdb
+*.meta
+*.manifest
+*.res
+*.gch
+*.pchi
+
+# --- [关键修正] 强制放行 x64/Release 和 x64/Debug（含 OmniRouter/x64/*） ---
+!x64/
+!**/x64/
+**/x64/Intermediate/
+
+!**/x64/Release/
+!**/x64/Release/**
+!**/x64/Debug/
+!**/x64/Debug/**
+
+!**/x64/Release/**/*.dll
+!**/x64/Release/**/*.lib
+!**/x64/Release/**/*.so
+!**/x64/Release/**/*.dylib
+!**/x64/Release/**/*.a
+!**/x64/Release/**/*.exe
+!**/x64/Release/**/*.pdb
+!**/x64/Release/**/*.xml
+!**/x64/Release/**/*.json
+!**/x64/Release/**/*.config
+!**/x64/Release/**/*.manifest
+!**/x64/Release/**/*.deps.json
+!**/x64/Release/**/*.pri
+!**/x64/Release/**/*.winmd
+
+!**/x64/Debug/**/*.dll
+!**/x64/Debug/**/*.lib
+!**/x64/Debug/**/*.so
+!**/x64/Debug/**/*.dylib
+!**/x64/Debug/**/*.a
+!**/x64/Debug/**/*.exe
+!**/x64/Debug/**/*.pdb
+!**/x64/Debug/**/*.xml
+!**/x64/Debug/**/*.json
+!**/x64/Debug/**/*.config
+!**/x64/Debug/**/*.manifest
+!**/x64/Debug/**/*.deps.json
+!**/x64/Debug/**/*.pri
+!**/x64/Debug/**/*.winmd
+
+# ------------------------------------------------------------
+# 3. CMake
+# ------------------------------------------------------------
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+CMakeUserPresets.json
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps/
+Testing/
+
+# ------------------------------------------------------------
+# 4. 包管理器（vcpkg / Conan / NuGet / pip）
+# ------------------------------------------------------------
+vcpkg_installed/
+vcpkg-manifest-install.log
+packages/
+*.nupkg
+*.snupkg
+!**/packages/repositories.config
+conan/
+conanbuildinfo.*
+conaninfo.txt
+graph_info.json
+
+# ------------------------------------------------------------
+# 5. 现代 C++ 工具链缓存
+# ------------------------------------------------------------
+.clangd/
+.clang-format-ignore-cache/
+cache/
+*.pcm
+*.modulemap.gch
+.cache/
+.ccache/
+.sccache/
+codeql-db/
+
+# ------------------------------------------------------------
+# 6. 测试与基准结果
+# ------------------------------------------------------------
+TestResults/
+*.trx
+*.coverage
+*.gcda
+*.gcno
+*.gcov
+benchmark_results/
+*.prof
+*.perf
+
+# ------------------------------------------------------------
+# 7. 编辑器 / 其他 IDE
+# ------------------------------------------------------------
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/c_cpp_properties.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ------------------------------------------------------------
+# 8. 操作系统生成文件
+# ------------------------------------------------------------
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# ------------------------------------------------------------
+# 9. 敏感信息与本地配置
+# ------------------------------------------------------------
+.env
+.env.*
+*.local
+secrets.json
+*.pfx
+*.snk
+
+# ------------------------------------------------------------
+# 10. 最终兜底：RouteWorkspace 全部忽略（覆盖上方所有放行规则）
+# ------------------------------------------------------------
+RouteWorkspace/**
+**/RouteWorkspace/**

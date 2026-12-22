@@ -1,0 +1,80 @@
+#!/bin/sh
+CONFIG_LIBS="-LIBPATH:D:/GeoDeps/install/lib gdal"
+CONFIG_DEP_LIBS="legacy_stdio_definitions.lib odbccp32.lib wbemuuid D:/GeoDeps/install/lib/geos_c.lib psapi D:/GeoDeps/install/lib/proj.lib"
+CONFIG_PREFIX="D:/GeoDeps/install"
+CONFIG_CFLAGS="-ID:/GeoDeps/install/include"
+CONFIG_DATA="D:/GeoDeps/install/share/gdal"
+CONFIG_VERSION="3.13.3"
+CONFIG_GNM_ENABLED=yes
+CONFIG_FORMATS="GTIFF MEM vrt GeoJSON Shape"
+CONFIG_PLUGINDIR="D:/GeoDeps/install/lib/gdalplugins"
+usage()
+
+{
+	cat <<EOF
+Usage: gdal-config [OPTIONS]
+Options:
+	[--prefix[=DIR]]
+	[--libs]
+	[--dep-libs]
+	[--cflags]
+	[--datadir]
+	[--version]
+	[--ogr-enabled]
+	[--gnm-enabled]
+	[--formats]
+	[--plugindir]
+EOF
+	exit $1
+}
+
+if test $# -eq 0; then
+	usage 1 1>&2
+fi
+
+case $1 in
+  --libs)
+    echo $CONFIG_LIBS
+    ;;
+
+  --dep-libs)
+    echo $CONFIG_DEP_LIBS
+    ;;
+
+  --cflags)
+    echo $CONFIG_CFLAGS
+    ;;
+
+  --datadir)
+    echo $CONFIG_DATA
+    ;;
+
+  --prefix)
+    echo $CONFIG_PREFIX
+    ;;
+
+  --version)
+    echo $CONFIG_VERSION
+    ;;
+
+  --ogr-enabled)
+    echo yes
+    ;;
+
+  --gnm-enabled)
+    echo $CONFIG_GNM_ENABLED
+    ;;
+
+  --formats)
+    echo $CONFIG_FORMATS
+    ;;
+
+  --plugindir)
+    echo $CONFIG_PLUGINDIR
+    ;;
+
+  *)
+    usage 1 1>&2
+    ;;
+
+esac

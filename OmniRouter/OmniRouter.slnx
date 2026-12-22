@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="OmniRouter/OmniRouter.vcxproj" Id="7d3f1c6a-2b44-4e8e-9e31-1a5c0d4b2c12" />
+</Solution>
