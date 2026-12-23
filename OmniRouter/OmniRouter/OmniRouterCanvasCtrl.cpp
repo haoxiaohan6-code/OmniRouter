@@ -818,14 +818,98 @@ void COmniRouterCanvasCtrl::DrawRouteAndMarkers(CDC& dc) const
 {
     if (m_routePts.size() >= 2)
     {
+        std::vector<CPoint> screenPts;
+        screenPts.reserve(m_routePts.size());
+        for (const auto& pt : m_routePts)
+        {
+            screenPts.push_back(MapToScreen(pt.first, pt.second));
+        }
+
         CPen routePen(PS_SOLID, 3, RGB(234, 88, 12));
         CPen* pOldPen = dc.SelectObject(&routePen);
-        const CPoint p0 = MapToScreen(m_routePts.front().first, m_routePts.front().second);
-        dc.MoveTo(p0);
-        for (size_t i = 1; i < m_routePts.size(); ++i)
+        dc.MoveTo(screenPts.front());
+        for (size_t i = 1; i < screenPts.size(); ++i)
         {
-            dc.LineTo(MapToScreen(m_routePts[i].first, m_routePts[i].second));
+            dc.LineTo(screenPts[i]);
         }
+
+        // 沿屏幕像素弧长等距绘制路线方向箭头（避开起终点图标）
+        double totalLen = 0.0;
+        for (size_t i = 1; i < screenPts.size(); ++i)
+        {
+            const double dx = static_cast<double>(screenPts[i].x - screenPts[i - 1].x);
+            const double dy = static_cast<double>(screenPts[i].y - screenPts[i - 1].y);
+            totalLen += std::hypot(dx, dy);
+        }
+
+        if (totalLen >= 35.0)
+        {
+            const double arrowSpacing = 70.0;
+            const double endMargin = 24.0;
+            const bool singleMidArrow = (totalLen < 2.0 * endMargin + arrowSpacing);
+            double nextDist = singleMidArrow ? (totalLen * 0.5) : arrowSpacing;
+            double accumDist = 0.0;
+
+            CPen arrowPen(PS_SOLID, 1, RGB(255, 255, 255));
+            CBrush arrowBrush(RGB(194, 65, 12));
+            dc.SelectObject(&arrowPen);
+            CBrush* pOldBrush = dc.SelectObject(&arrowBrush);
+
+            for (size_t i = 1; i < screenPts.size(); ++i)
+            {
+                const double x0 = static_cast<double>(screenPts[i - 1].x);
+                const double y0 = static_cast<double>(screenPts[i - 1].y);
+                const double dx = static_cast<double>(screenPts[i].x - screenPts[i - 1].x);
+                const double dy = static_cast<double>(screenPts[i].y - screenPts[i - 1].y);
+                const double segLen = std::hypot(dx, dy);
+                if (segLen < 1e-6)
+                {
+                    continue;
+                }
+
+                const double ux = dx / segLen;
+                const double uy = dy / segLen;
+                const double px = -uy;
+                const double py = ux;
+
+                while (nextDist <= accumDist + segLen)
+                {
+                    if (!singleMidArrow && nextDist > totalLen - endMargin)
+                    {
+                        break;
+                    }
+                    const double t = (nextDist - accumDist) / segLen;
+                    const double cx = x0 + dx * t;
+                    const double cy = y0 + dy * t;
+
+                    CPoint arrowPts[3] = {
+                        { static_cast<LONG>(std::lround(cx + ux * 9.0)),
+                          static_cast<LONG>(std::lround(cy + uy * 9.0)) },
+                        { static_cast<LONG>(std::lround(cx - ux * 7.0 + px * 7.5)),
+                          static_cast<LONG>(std::lround(cy - uy * 7.0 + py * 7.5)) },
+                        { static_cast<LONG>(std::lround(cx - ux * 7.0 - px * 7.5)),
+                          static_cast<LONG>(std::lround(cy - uy * 7.0 - py * 7.5)) }
+                    };
+                    dc.Polygon(arrowPts, 3);
+
+                    if (singleMidArrow)
+                    {
+                        nextDist = totalLen + 1.0;
+                        break;
+                    }
+                    nextDist += arrowSpacing;
+                }
+
+                accumDist += segLen;
+                if (singleMidArrow && nextDist > totalLen)
+                {
+                    break;
+                }
+            }
+
+            dc.SelectObject(pOldBrush);
+        }
+
         dc.SelectObject(pOldPen);
     }
 
